@@ -98,8 +98,12 @@ clip_edge_width = 512
 default_mode = "digital"
 
 # Online mount gate: digests + track count + optional TOC fingerprint
-# (see docs/NETPLAY.md).
+# (see psxrecomp/docs/NETPLAY.md).
 [netplay]
+# A LAN room publishes the host's match settings to every guest. The match's
+# mods are not negotiated: the title's netplay profile (src/mods) forces the
+# widescreen plugin at 16:9 on every peer.
+content_negotiation = true
 require_cue = true
 required_tracks = 1
 required_disc_fp = "78c2e4f2fd4173fbd9e8cfb29c8579e978d909364af9cd6a46e7eec7f2c793ff"

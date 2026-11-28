@@ -20,6 +20,11 @@ and Linux.
 - **Widescreen** (the *Widescreen* mod, on by default, 16:9 or Fit to Window).
   Matches render a genuinely wider view: the pitch, lines, players, stands and
   sky fill the frame. Menus, loading screens and videos stay 4:3.
+- **Online play** (two players, LAN or Direct IP). Every match runs the
+  widescreen view at 16:9 on both machines, whatever each player picked
+  offline, so both simulate the same game. Both players need the same build;
+  the qualified host is macOS on Apple Silicon with the bundled OpenBIOS, and
+  any other host is turned away before the match starts.
 - **Higher resolution and filtering.** Rendering at the display's resolution,
   PGXP vertex precision and perspective-correct textures, filtered 3D textures
   with sharp HUD and menu text, FXAA and mipmaps, all adjustable in the
@@ -59,17 +64,29 @@ change below is inert at 4:3, where the original code runs unchanged.
 | What | Where |
 |---|---|
 | Pitch, crowd and model rejects in the match engine | `game.toml`, `[widescreen.cull]` |
-| Pitch-line clipping, reimplemented with wider bounds; with PGXP, lines on sub-pixel positions and arcs as smooth bands | `src/mods/fifa2000_pitch_lines.c` |
+| Pitch-line clipping, reimplemented with wider bounds; offline with PGXP, lines on sub-pixel positions and arcs as smooth bands | `src/mods/fifa2000_pitch_lines.c` |
 | The camera view cone that decides which players are drawn | `src/mods/fifa2000_player_cull.c` |
 | The sky backdrop, and detecting when the 3D match is on screen | `src/mods/fifa2000_sky.c` |
 | The scoreboard, anchored to the wide frame's top-left corner | `src/mods/fifa2000_scoreboard.c` |
 | Aspect choice and which frames present wide | `src/mods/fifa2000_widescreen_plugin.c` |
+| Online matches: the same overrides on both peers at 16:9, Fit to Window off | `src/mods/fifa2000_widescreen_plugin.c` (netplay profile) |
+| Which hosts may play online, against the contract they were qualified in | `src/mods/fifa2000_netplay_host.c`, `netplay/fifa2000-ws169-macos-arm64.json` |
 
 The mod package that exposes the setting is
 `mods/preloaded/packages/fifa2000.enhancement.widescreen`.
+
+Online, the cull changes alter what the match engine draws, so both peers must
+apply them at the same margin: the netplay profile forces this plugin at 16:9
+on every peer, and a window size never reaches the simulation. PGXP is each
+player's own setting, so in a match the pitch markings are built from the
+game's integer positions. The host catalog's qualification is the SHA-256 of
+the contract file; changing the contract changes the identity every peer must
+share.
 
 ## Symbols and framework pin
 
 Symbols: `symbols.toml`, then `python3 tools/sync_symbols.py` writes
 `psx_symbols.h` (see `psxrecomp/docs/SYMBOLS.md`). The `psxrecomp` submodule
-tracks the fork's `ws-cull-bgez-high-half` branch; bump it deliberately.
+tracks the fork's `fifa2000/upstream-plus-fixes` branch: upstream master plus
+the fixes online play on macOS needs while they are under review upstream.
+Bump it deliberately, and move back to upstream once they merge.

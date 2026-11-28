@@ -2,7 +2,9 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "fifa2000_netplay_host.h"
 #include "fifa2000_widescreen.h"
+#include "mod_netplay.h"
 #include "mod_plugins.h"
 
 /*
@@ -82,8 +84,27 @@ static void fifa2000_widescreen_activate(void) {
         (void)psx_mod_set_adaptive_display_aspect(0u, 0u);
 }
 
+/*
+ * Online matches run this plugin on every peer, whatever each player chose
+ * offline: the cull, pitch-line, sky and scoreboard overrides change what the
+ * match engine submits, so every peer must apply them at the same margin. The
+ * runtime forces the profile's one aspect after activation, which also
+ * switches Fit to Window off, so a window size never reaches the simulation.
+ * The plugin is the profile's own simulation plugin, so it is not named again
+ * as the wide renderer: that would activate it twice.
+ */
+static const PSXModNetplayProfile k_netplay_profile = {
+    .plugin_id = "fifa2000.widescreen",
+    .compatibility_id = FIFA2000_NETPLAY_COMPATIBILITY_ID,
+    .rollback_supported = 1,
+    .savestates_supported = 1,
+    .fixed_aspect_mask = 1u << FIFA2000_NETPLAY_ASPECT_INDEX,
+    .host_profiles = fifa2000_netplay_host_profiles,
+};
+
 PSX_MOD_CONSTRUCTOR(fifa2000_register_widescreen_plugin) {
     (void)psx_mod_register_activation_plugin("fifa2000.widescreen",
                                              fifa2000_widescreen_activate);
     (void)psx_mod_register_vblank_plugin("fifa2000.widescreen", fifa2000_widescreen_vblank);
+    (void)psx_mod_register_netplay_profile(&k_netplay_profile);
 }

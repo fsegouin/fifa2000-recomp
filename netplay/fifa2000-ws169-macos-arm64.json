@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "profile": "fifa2000-ws169-macos-arm64",
+  "revision": 1,
+  "game": "SLES-02315",
+  "title_profile": {
+    "plugin": "fifa2000.widescreen",
+    "compatibility": "fifa2000-ws169-r1",
+    "aspect": "16:9",
+    "fit_to_window": false,
+    "rollback": true,
+    "savestates": true,
+    "state_digest": "none: the plugin keeps no host-owned gameplay state"
+  },
+  "host": "macOS arm64, the same executable artifact on every peer",
+  "backend": "ENHANCED with the built-in LLE OpenBIOS and sealed interpreted overlays",
+  "required_optional_cpu_features": 0,
+  "fp_contract": 1,
+  "bios": {"image_id": "OPENBIOS", "image_wordsum": "C4DAEB88"},
+  "session": {
+    "players": 2,
+    "occupied_mask": 3,
+    "modes": ["rollback", "delay"],
+    "loading": false,
+    "observer": false,
+    "retained_texture_banks": false
+  },
+  "renderers": ["software", "opengl"],
+  "authoritative_renderer": "software 1x; the presentation renderer and its resolution stay each peer's own",
+  "pgxp": "presentation only: while a match runs the pitch markings are built from the guest's integer positions, so each peer's geometry correction setting never reaches guest state",
+  "selection": "one immutable common qualified profile before guest cycles and simulation tick 0",
+  "identity": "existing complete content identity plus actual executable SHA-256 and selected profile identity",
+  "excluded": [
+    "other host operating systems or architectures",
+    "cross-build play",
+    "retail BIOS images",
+    "Vulkan presentation",
+    "spectators",
+    "Fit to Window or any aspect other than 16:9",
+    "other simulation mods"
+  ]
+}

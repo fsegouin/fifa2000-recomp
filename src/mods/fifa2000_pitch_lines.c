@@ -7,6 +7,7 @@
 #include "mod_plugins.h"
 #include "pgxp.h"
 #include "psx_cycles.h"
+#include "psx_netplay.h"
 
 /*
  * Pitch markings in the match engine (BECODE_Z.BIN) are clipped in software
@@ -40,8 +41,9 @@
  * packet halves are those positions' floors and each vertex word carries the
  * exact position for the rasterizer, as the GTE's own packets do. Straight
  * lines keep the original clip and thickness rules; arcs become one
- * continuous band along a smooth curve through their points. Without PGXP
- * the arc routine declines too and the original draws the arcs.
+ * continuous band along a smooth curve through their points. Without PGXP,
+ * and in online matches, the arc routine declines too and the original draws
+ * the arcs.
  */
 
 #define PLUGIN_ID "fifa2000.widescreen"
@@ -135,8 +137,12 @@ static int in_range(int32_t x, int32_t lo, int32_t hi) {
 /* --- sub-pixel positions ------------------------------------------------- */
 
 /* The renderer draws PGXP positions only while the engine is armed and the
- * geometry correction consumes them. */
-static int pgxp_drawing(void) { return pgxp_enabled() && gte_geometry_correction_enabled(); }
+ * geometry correction consumes them. A match never uses them: each peer arms
+ * PGXP from its own settings and a rollback load drops the shadows, while
+ * these packets are guest memory every peer must write identically. */
+static int pgxp_drawing(void) {
+    return !psx_netplay_active() && pgxp_enabled() && gte_geometry_correction_enabled();
+}
 
 /* How far a precise axis moved the vertex from the guest integer, as the
  * renderer's tolerance clamp measures it: for a derived half the first pixel
